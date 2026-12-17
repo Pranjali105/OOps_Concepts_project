@@ -1,0 +1,123 @@
+// 1. ABSTRACTION (Interface) - Defines a contract for any insurable entity
+interface Insurable {
+    double calculateInsurance();
+}
+
+// 2. ABSTRACTION (Abstract Class) - Blueprint for all vehicles; cannot be instantiated directly
+abstract class Vehicle implements Insurable {
+    // 3. ENCAPSULATION - Private fields hidden from direct external access
+    private String registrationNumber;
+    private String brand;
+    private double baseRentalRate;
+
+    // Constructor
+    public Vehicle(String registrationNumber, String brand, double baseRentalRate) {
+        this.registrationNumber = registrationNumber;
+        this.brand = brand;
+        setBaseRentalRate(baseRentalRate); // Using setter for validation
+    }
+
+    // Controlled access via Getters & Setters
+    public String getRegistrationNumber() {
+        return registrationNumber;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public double getBaseRentalRate() {
+        return baseRentalRate;
+    }
+
+    public void setBaseRentalRate(double baseRentalRate) {
+        if (baseRentalRate > 0) {
+            this.baseRentalRate = baseRentalRate;
+        } else {
+            throw new IllegalArgumentException("Rental rate must be positive.");
+        }
+    }
+
+    // Abstract method - forces subclasses to provide their own implementation
+    public abstract double calculateRentalCost(int days);
+
+    // 4. POLYMORPHISM (Compile-time / Method Overloading)
+    public void displayInfo() {
+        System.out.println("Vehicle: " + brand + " [" + registrationNumber + "]");
+    }
+
+    public void displayInfo(boolean includeRate) {
+        displayInfo();
+        if (includeRate) {
+            System.out.println("Base Rate: $" + baseRentalRate + "/day");
+        }
+    }
+}
+
+// 5. INHERITANCE - Car inherits properties and methods from Vehicle
+class Car extends Vehicle {
+    private boolean hasAirConditioning;
+
+    public Car(String registrationNumber, String brand, double baseRentalRate, boolean hasAirConditioning) {
+        super(registrationNumber, brand, baseRentalRate); // Calls parent constructor
+        this.hasAirConditioning = hasAirConditioning;
+    }
+
+    // 6. POLYMORPHISM (Runtime / Method Overriding)
+    @Override
+    public double calculateRentalCost(int days) {
+        double acCharge = hasAirConditioning ? 15.0 * days : 0;
+        return (getBaseRentalRate() * days) + acCharge;
+    }
+
+    @Override
+    public double calculateInsurance() {
+        return getBaseRentalRate() * 0.10;
+    }
+}
+
+// 5. INHERITANCE - Another subclass specializing Vehicle differently
+class ElectricScooter extends Vehicle {
+    private int batteryRangeKm;
+
+    public ElectricScooter(String registrationNumber, String brand, double baseRentalRate, int batteryRangeKm) {
+        super(registrationNumber, brand, baseRentalRate);
+        this.batteryRangeKm = batteryRangeKm;
+    }
+
+    // 6. POLYMORPHISM (Runtime / Method Overriding)
+    @Override
+    public double calculateRentalCost(int days) {
+        // 10% eco-discount on multi-day scooter rentals
+        double total = getBaseRentalRate() * days;
+        return (days > 3) ? total * 0.90 : total;
+    }
+
+    @Override
+    public double calculateInsurance() {
+        return 5.0; // Flat insurance rate
+    }
+}
+
+// Main Execution Class
+public class OOPDemo {
+    public static void main(String[] args) {
+        // 7. OBJECTS & UPCASTING (Polymorphic references)
+        Vehicle[] fleet = {
+            new Car("MH-12-AB-1234", "Toyota", 50.0, true),
+            new ElectricScooter("MH-12-XY-9876", "Ather", 20.0, 110)
+        };
+
+        int rentalDays = 5;
+
+        for (Vehicle v : fleet) {
+            // Compile-time polymorphism (overloaded method)
+            v.displayInfo(true);
+
+            // Runtime polymorphism (JVM resolves which overridden method to call)
+            System.out.println("Rental Cost (" + rentalDays + " days): $" + v.calculateRentalCost(rentalDays));
+            System.out.println("Insurance Cost: $" + v.calculateInsurance());
+            System.out.println("-----------------------------------");
+        }
+    }
+}
